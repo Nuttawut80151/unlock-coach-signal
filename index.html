@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101820">
+  <title>UNLOCK | Coach Signal Performance</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" data-page="overview">
+        <span class="brand-mark">U</span>
+        <span><b>UNLOCK</b><small>COACH SIGNAL PERFORMANCE</small></span>
+      </a>
+      <div class="side-label">WORKSPACE</div>
+      <nav id="navigation">
+        <button class="nav-item active" data-page="overview"><span>▦</span> ภาพรวม</button>
+        <button class="nav-item" data-page="leaderboard"><span>♜</span> อันดับโค้ช</button>
+        <button class="nav-item" data-page="coaches"><span>◎</span> โปรไฟล์โค้ช</button>
+        <button class="nav-item" data-page="signals"><span>↗</span> ประวัติ Signal</button>
+        <button class="nav-item" data-page="reports"><span>▤</span> รายงานรายเดือน</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="access-card">
+          <span class="status-dot"></span>
+          <div><b id="access-label">PUBLIC VIEW</b><small id="access-sub">ดูข้อมูลได้ทุกคน</small></div>
+        </div>
+        <button class="login-link" id="login-open">เข้าสู่ระบบผู้ดูแล →</button>
+        <button class="login-link hidden" id="logout-btn">ออกจากระบบ</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <div class="eyebrow">TRANSPARENT PERFORMANCE TRACKING</div>
+          <h1 id="page-title">ภาพรวมผลงาน</h1>
+        </div>
+        <div class="top-actions">
+          <label class="month-control"><span>เดือน</span><input type="month" id="month-filter"></label>
+          <button class="btn btn-primary hidden" id="add-signal-top">＋ เพิ่ม Signal</button>
+          <button class="avatar-mini" id="top-login" title="เข้าสู่ระบบ">U</button>
+        </div>
+      </header>
+
+      <section id="setup-warning" class="notice hidden">
+        <b>ยังไม่ได้ตั้งค่าฐานข้อมูล</b>
+        <p>แก้ไขค่า SUPABASE_URL และ SUPABASE_ANON_KEY ในไฟล์ app.js จากนั้นรัน schema.sql ใน Supabase SQL Editor</p>
+      </section>
+
+      <section id="page-overview" class="page active">
+        <div class="hero">
+          <div>
+            <div class="eyebrow light">UNLOCK SIGNAL INTELLIGENCE</div>
+            <h2>ผลการให้สัญญาณ<br><em>วัดผลได้ ตรวจสอบได้</em></h2>
+            <p>ติดตามผลงานโค้ชจากข้อมูล Signal และหลักฐานที่บันทึกไว้</p>
+          </div>
+          <div class="hero-symbol">U<span>↗</span></div>
+        </div>
+        <div class="stats-grid">
+          <article class="stat-card"><span class="stat-icon">⌁</span><label>สัญญาณทั้งหมด</label><strong id="stat-total">—</strong><small>ตามช่วงเวลาที่เลือก</small></article>
+          <article class="stat-card"><span class="stat-icon green">✓</span><label>Win Rate</label><strong id="stat-winrate">—</strong><small>คำนวณจากรายการที่ปิดผล</small></article>
+          <article class="stat-card"><span class="stat-icon gold">◎</span><label>TP ที่ทำได้</label><strong id="stat-tp">—</strong><small>จำนวนเป้าหมายที่แตะถึง</small></article>
+          <article class="stat-card"><span class="stat-icon violet">♜</span><label>โค้ชที่ใช้งาน</label><strong id="stat-coaches">—</strong><small>ทีม UNLOCK</small></article>
+        </div>
+        <div class="content-grid">
+          <article class="panel">
+            <div class="panel-head"><div><div class="eyebrow">TOP PERFORMANCE</div><h3>อันดับโค้ช</h3></div><button class="text-button" data-goto="leaderboard">ดูทั้งหมด →</button></div>
+            <div id="overview-leaderboard" class="mini-ranking"><div class="empty">กำลังโหลดข้อมูล...</div></div>
+          </article>
+          <article class="panel">
+            <div class="panel-head"><div><div class="eyebrow">SIGNAL OUTCOME</div><h3>สรุปผล Signal</h3></div></div>
+            <div class="outcome-row"><span class="outcome-dot win"></span><span>WIN</span><b id="out-win">—</b></div>
+            <div class="outcome-row"><span class="outcome-dot loss"></span><span>LOSS</span><b id="out-loss">—</b></div>
+            <div class="outcome-row"><span class="outcome-dot be"></span><span>BREAK EVEN</span><b id="out-be">—</b></div>
+            <div class="outcome-row"><span class="outcome-dot open"></span><span>OPEN</span><b id="out-open">—</b></div>
+            <div class="outcome-foot">สัดส่วนคำนวณจาก Signal ที่อยู่ในตัวกรอง</div>
+          </article>
+        </div>
+        <article class="panel table-panel">
+          <div class="panel-head"><div><div class="eyebrow">LATEST ACTIVITY</div><h3>Signal ล่าสุด</h3></div><button class="text-button" data-goto="signals">ดูประวัติ →</button></div>
+          <div class="table-wrap"><table><thead><tr><th>วันที่</th><th>โค้ช</th><th>สินทรัพย์</th><th>ทิศทาง</th><th>Entry</th><th>TP</th><th>ผลลัพธ์</th></tr></thead><tbody id="latest-body"><tr><td colspan="7" class="empty">ยังไม่มีข้อมูล</td></tr></tbody></table></div>
+        </article>
+      </section>
+
+      <section id="page-leaderboard" class="page">
+        <div class="section-intro"><div><div class="eyebrow">COACH RANKING</div><h2>ตารางจัดอันดับโค้ช</h2><p>คะแนนรวมคำนวณจาก Win Rate 60% และ TP Achievement 40%</p></div><span class="formula-pill">60% WIN RATE + 40% TP</span></div>
+        <article class="panel table-panel"><div class="table-wrap"><table><thead><tr><th>อันดับ</th><th>โค้ช</th><th>Signal ปิดผล</th><th>Win Rate</th><th>TP Achievement</th><th>คะแนนรวม</th></tr></thead><tbody id="leaderboard-body"><tr><td colspan="6" class="empty">ยังไม่มีข้อมูล</td></tr></tbody></table></div></article>
+        <p class="footnote">TP Achievement = จำนวนเป้าหมาย TP ที่ทำได้ ÷ จำนวนเป้าหมาย TP ที่กำหนดไว้ใน Signal ที่ปิดผลแล้ว</p>
+      </section>
+
+      <section id="page-coaches" class="page">
+        <div class="section-intro"><div><div class="eyebrow">MEET THE TEAM</div><h2>โปรไฟล์โค้ช</h2><p>ข้อมูลผู้ให้สัญญาณและแนวทางการเทรด</p></div><button class="btn btn-primary hidden" id="add-coach">＋ เพิ่มโค้ช</button></div>
+        <div id="coach-grid" class="coach-grid"><div class="empty">กำลังโหลดข้อมูล...</div></div>
+      </section>
+
+      <section id="page-signals" class="page">
+        <div class="section-intro"><div><div class="eyebrow">SIGNAL ARCHIVE</div><h2>ประวัติการให้ Signal</h2><p>ค้นหา ตรวจสอบผลลัพธ์ และเปิดดูหลักฐานจาก LINE</p></div><button class="btn btn-primary hidden" id="add-signal">＋ เพิ่ม Signal</button></div>
+        <div class="filters panel">
+          <input id="search-signal" type="search" placeholder="ค้นหาโค้ช / สินทรัพย์ / ราคา">
+          <select id="coach-filter"><option value="">โค้ชทั้งหมด</option></select>
+          <select id="result-filter"><option value="">ทุกผลลัพธ์</option><option>OPEN</option><option>WIN</option><option>LOSS</option><option>BE</option></select>
+        </div>
+        <article class="panel table-panel"><div class="table-wrap"><table><thead><tr><th>วันและเวลา</th><th>โค้ช</th><th>สินทรัพย์</th><th>Side</th><th>Entry / SL</th><th>TP1 / TP2 / TP3</th><th>ผล</th><th>หลักฐาน</th><th></th></tr></thead><tbody id="signals-body"><tr><td colspan="9" class="empty">ยังไม่มีข้อมูล</td></tr></tbody></table></div></article>
+      </section>
+
+      <section id="page-reports" class="page">
+        <div class="section-intro"><div><div class="eyebrow">MONTHLY PERFORMANCE</div><h2>รายงานสรุปรายเดือน</h2><p>สรุปผลงานแยกตามเดือนและรายโค้ช</p></div><button class="btn btn-outline" id="export-csv">↓ Export CSV</button></div>
+        <div class="stats-grid report-stats">
+          <article class="stat-card"><label>Signal ในเดือนนี้</label><strong id="report-total">—</strong></article>
+          <article class="stat-card"><label>Win Rate</label><strong id="report-winrate">—</strong></article>
+          <article class="stat-card"><label>TP Achievement</label><strong id="report-tp">—</strong></article>
+          <article class="stat-card"><label>Combined Score</label><strong id="report-score">—</strong></article>
+        </div>
+        <article class="panel table-panel"><div class="panel-head"><div><div class="eyebrow">MONTHLY BREAKDOWN</div><h3>สรุปตามโค้ช</h3></div><span id="report-month-label" class="muted"></span></div><div class="table-wrap"><table><thead><tr><th>โค้ช</th><th>Signal</th><th>WIN</th><th>LOSS</th><th>BE</th><th>OPEN</th><th>Win Rate</th><th>TP</th><th>คะแนนรวม</th></tr></thead><tbody id="report-body"><tr><td colspan="9" class="empty">ยังไม่มีข้อมูล</td></tr></tbody></table></div></article>
+      </section>
+      <footer>UNLOCK COACH SIGNAL PERFORMANCE <span>•</span> DATA-DRIVEN TRANSPARENCY</footer>
+    </main>
+  </div>
+
+  <div class="modal-backdrop hidden" id="login-modal">
+    <div class="modal modal-small">
+      <button class="modal-close" data-close="login-modal">×</button>
+      <div class="modal-brand">U</div><div class="eyebrow">RESTRICTED ACCESS</div><h2>เข้าสู่ระบบผู้ดูแล</h2><p class="muted">สำหรับผู้มีสิทธิ์บันทึกและจัดการข้อมูล</p>
+      <form id="login-form">
+        <label>Username<input id="login-user" autocomplete="username" value="addmin" required></label>
+        <label>Password<input id="login-password" type="password" autocomplete="current-password" placeholder="กรอกรหัสผ่าน" required></label>
+        <p class="form-error" id="login-error"></p><button class="btn btn-primary full" type="submit">เข้าสู่ระบบ</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="signal-modal">
+    <div class="modal modal-large">
+      <button class="modal-close" data-close="signal-modal">×</button>
+      <div class="eyebrow">SIGNAL MANAGEMENT</div><h2 id="signal-modal-title">เพิ่ม Signal ใหม่</h2>
+      <form id="signal-form" class="form-grid">
+        <input type="hidden" id="signal-id">
+        <label>โค้ชผู้ส่ง<select id="signal-coach" required></select></label>
+        <label>วันและเวลาส่ง<input id="signal-date" type="datetime-local" required></label>
+        <label>สินทรัพย์<input id="signal-symbol" value="XAUUSD" required></label>
+        <label>ทิศทาง<select id="signal-side"><option>BUY</option><option>SELL</option></select></label>
+        <label>Entry<input id="signal-entry" type="number" step="0.01" required></label>
+        <label>Stop Loss<input id="signal-sl" type="number" step="0.01"></label>
+        <label>TP1<input id="signal-tp1" type="number" step="0.01"></label>
+        <label>TP2<input id="signal-tp2" type="number" step="0.01"></label>
+        <label>TP3<input id="signal-tp3" type="number" step="0.01"></label>
+        <label>ผลลัพธ์<select id="signal-status"><option>OPEN</option><option>WIN</option><option>LOSS</option><option>BE</option></select></label>
+        <div class="check-group"><span>เป้าหมาย TP ที่แตะถึง</span><label><input type="checkbox" id="hit-tp1"> TP1</label><label><input type="checkbox" id="hit-tp2"> TP2</label><label><input type="checkbox" id="hit-tp3"> TP3</label></div>
+        <label class="span-2">หลักฐานจาก LINE (รูปภาพ)<input id="signal-evidence" type="file" accept="image/*"></label>
+        <label class="span-2">หมายเหตุ / ข้อความประกอบ<textarea id="signal-note" rows="3" placeholder="รายละเอียดเพิ่มเติม หรือข้อความจาก LINE"></textarea></label>
+        <div class="form-actions span-2"><button type="button" class="btn btn-outline" data-close="signal-modal">ยกเลิก</button><button class="btn btn-primary" type="submit">บันทึก Signal</button></div>
+        <p class="form-error span-2" id="signal-error"></p>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="coach-modal">
+    <div class="modal modal-small">
+      <button class="modal-close" data-close="coach-modal">×</button><div class="eyebrow">COACH PROFILE</div><h2 id="coach-modal-title">เพิ่มโค้ช</h2>
+      <form id="coach-form">
+        <input type="hidden" id="coach-id">
+        <label>ชื่อโค้ช<input id="coach-name" required></label>
+        <label>สไตล์การเทรด<input id="coach-style" placeholder="เช่น ICT / SMC / Scalping"></label>
+        <label>รายละเอียด<textarea id="coach-bio" rows="3"></textarea></label>
+        <label>รูปโปรไฟล์<input id="coach-avatar" type="file" accept="image/*"></label>
+        <p class="form-error" id="coach-error"></p><button class="btn btn-primary full" type="submit">บันทึกโปรไฟล์</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="password-modal">
+    <div class="modal modal-small"><button class="modal-close" data-close="password-modal">×</button><div class="eyebrow">ACCOUNT SECURITY</div><h2>เปลี่ยนรหัสผ่าน</h2><form id="password-form"><label>รหัสผ่านใหม่<input id="new-password" type="password" minlength="8" required></label><label>ยืนยันรหัสผ่าน<input id="confirm-password" type="password" minlength="8" required></label><p class="form-error" id="password-error"></p><button class="btn btn-primary full">เปลี่ยนรหัสผ่าน</button></form></div>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>
